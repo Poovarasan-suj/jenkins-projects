@@ -1,0 +1,34 @@
+
+- hosts : all
+  become: true
+  tasks:
+    - name : Updating the system
+      yum:
+        name: '*'
+        state: latest
+
+    - name: Installing docker
+      yum:
+        name: docker
+        state: present
+
+    - name: Starting the service
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Adding user to docker group
+      user:
+        name: ec2-user
+        groups: docker
+        append: yes
+        
+    - name: Run the Docker container
+      docker_container:
+        name: my-website
+        image: poovarasane/my-web-app:v1
+        state: started
+        restart_policy: always
+        published_ports:
+          - "80:80"
